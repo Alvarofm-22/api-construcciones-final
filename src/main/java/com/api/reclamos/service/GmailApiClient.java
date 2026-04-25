@@ -50,17 +50,14 @@ public class GmailApiClient {
     private Credential getCredential(NetHttpTransport httpTransport)
             throws Exception {
 
-        // 📌 Ruta del client_secret generado por ENV
+        // ✅ Ruta directa al client_secret.json
         Path clientSecretPath = Paths.get(
-                System.getenv().getOrDefault(
-                        "GMAIL_CLIENT_SECRET_PATH",
-                        "/tmp/google/client_secret.json"
-                )
+                "src/main/resources/google/client_secret_681187238986-1qkrinl011b4trcuhm5fj5sc560g58a6.apps.googleusercontent.com.json"
         );
 
         if (!Files.exists(clientSecretPath)) {
             throw new IllegalStateException(
-                    "❌ client_secret.json no existe en disco"
+                    "❌ client_secret.json no existe en resources/google"
             );
         }
 
@@ -70,18 +67,19 @@ public class GmailApiClient {
                         Files.newBufferedReader(clientSecretPath)
                 );
 
-        // 📌 Ruta del token
+        // ✅ Carpeta local de tokens
         Path tokensPath = Paths.get(
-                System.getenv().getOrDefault(
-                        "GMAIL_TOKENS_PATH",
-                        "/tmp/tokens"
-                )
+                "src/main/resources/google/tokens"
         );
+
+        if (!Files.exists(tokensPath)) {
+            Files.createDirectories(tokensPath);
+        }
 
         FileDataStoreFactory dataStoreFactory =
                 new FileDataStoreFactory(tokensPath.toFile());
 
-        // 📌 Flow SIN navegador
+        // ✅ Flow limpio
         GoogleAuthorizationCodeFlow flow =
                 new GoogleAuthorizationCodeFlow.Builder(
                         httpTransport,
@@ -97,10 +95,11 @@ public class GmailApiClient {
 
         if (credential == null) {
             throw new IllegalStateException(
-                    "❌ No existe token Gmail. Genera el token en local primero."
+                    "❌ No existe token Gmail. Ejecuta GmailTokenGenerator primero."
             );
         }
 
         return credential;
     }
+
 }

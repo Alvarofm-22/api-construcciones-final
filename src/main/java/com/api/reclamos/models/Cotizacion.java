@@ -22,6 +22,9 @@ public class Cotizacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "numero_cotizacion", nullable = false, unique = true, length = 40)
+    private String numeroCotizacion;
+
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipoDocumento;
 

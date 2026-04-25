@@ -26,7 +26,7 @@ public class GmailTokenGenerator {
                 JSON_FACTORY,
                 new InputStreamReader(
                         GmailTokenGenerator.class.getResourceAsStream(
-                                "/google/client_secret_681187238986-8kc2vps2r78u3rg85u8uaffnpcmc6a2j.apps.googleusercontent.com.json"
+                                "/google/client_secret_681187238986-1qkrinl011b4trcuhm5fj5sc560g58a6.apps.googleusercontent.com.json"
                         )
                 )
         );

@@ -15,6 +15,7 @@ public class CotizacionResponseDTO {
 
     private Long id;
 
+    private String numeroCotizacion;
     private String tipoCotizacion;
     private TipoDocumento tipoDocumento;
     private String rucDni;

@@ -20,7 +20,7 @@ public class EmpleadoDTO {
     private TipoDocumento tipoDocumento; // 👈 AÑADIDO
 
     @NotBlank(message = "El documento es obligatorio")
-    @Pattern(regexp = "\\d{8}", message = "El documento debe tener 8 dígitos")
+    @Pattern(regexp = "\\d{8}|\\d{11}", message = "Debe tener 8 (DNI) o 11 (RUC) dígitos")
     private String documento;
 
     @NotBlank(message = "El teléfono es obligatorio")

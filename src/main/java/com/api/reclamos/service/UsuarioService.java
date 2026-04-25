@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Service
 public class UsuarioService {
@@ -89,5 +91,28 @@ public class UsuarioService {
         UsuarioResponseDTO response = UsuarioMapper.toDTO(usuario);
         response.setToken(token);
         return response;
+    }
+
+    public List<UsuarioResponseDTO> listar(){
+        return usuarioRepository.findAll()
+                .stream()
+                .map(UsuarioMapper::toDTO)
+                .toList();
+    }
+
+    public List<UsuarioResponseDTO> buscar(String texto){
+        return usuarioRepository.findByUsernameContainingIgnoreCase(texto)
+                .stream()
+                .map(UsuarioMapper::toDTO)
+                .toList();
+    }
+
+    public UsuarioResponseDTO actualizarEstado(Long id, Boolean activo){
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        usuario.setIsActive(activo);
+
+        return UsuarioMapper.toDTO(usuarioRepository.save(usuario));
     }
 }

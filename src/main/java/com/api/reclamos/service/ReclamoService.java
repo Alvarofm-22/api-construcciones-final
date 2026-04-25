@@ -12,7 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -105,10 +107,10 @@ public class ReclamoService {
                         .contains(nuevo.getNombre());
 
             case "EN_PROCESO":
-                return List.of("RESPONDIDO", "RECHAZADO")
+                return List.of("ATENDIDO", "RECHAZADO")
                         .contains(nuevo.getNombre());
 
-            case "RESPONDIDO":
+            case "ATENDIDO":
                 return List.of("CERRADO")
                         .contains(nuevo.getNombre());
 
@@ -118,7 +120,18 @@ public class ReclamoService {
     }
 
     private String generarNumeroReclamo() {
-        return "REC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        String fecha = LocalDate.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+
+        String sede = "LIM";
+
+        String codigo = UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 8)
+                .toUpperCase();
+
+        return String.format("REC-%s-%s-%s", fecha, sede, codigo);
     }
 
     private ReclamoResponseDTO mapToResponse(LibroReclamaciones r) {

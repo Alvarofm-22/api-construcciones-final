@@ -2,6 +2,7 @@ package com.api.reclamos.service;
 
 import com.api.reclamos.DTO.EmpleadoDTO;
 import com.api.reclamos.DTO.EmpleadoResponseDTO;
+import com.api.reclamos.Enum.TipoDocumento;
 import com.api.reclamos.models.Distrito;
 import com.api.reclamos.models.Empleado;
 import com.api.reclamos.repository.EmpleadoRepository;
@@ -101,6 +102,16 @@ public class EmpleadoService {
         } else {
             empleado.setDistrito(null);
         }
+    }
+
+    // 🔍 BUSCAR POR DOCUMENTO (DNI / RUC)
+    public EmpleadoResponseDTO buscarPorDocumento(TipoDocumento tipo, String numero) {
+
+        Empleado empleado = empleadoRepository
+                .findByTipoDocumentoAndDocumento(tipo, numero)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+
+        return toDTO(empleado);
     }
 
     // 🔁 ENTITY → DTO

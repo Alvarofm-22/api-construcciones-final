@@ -11,8 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
@@ -53,6 +56,7 @@ public class CotizacionService {
         // CREACIÓN
         // =========================
         Cotizacion cotizacion = new Cotizacion();
+        cotizacion.setNumeroCotizacion(generarNumeroCotizacion());
         cotizacion.setTipoDocumento(dto.getTipoDocumento());
         cotizacion.setTipoCotizacion(dto.getTipoCotizacion());
         cotizacion.setRucDni(dto.getRucDni());
@@ -206,6 +210,7 @@ public class CotizacionService {
 
         return new CotizacionResponseDTO(
                 cotizacion.getId(),
+                cotizacion.getNumeroCotizacion(),
                 cotizacion.getTipoCotizacion().name(),
                 cotizacion.getTipoDocumento(),
                 cotizacion.getRucDni(),
@@ -256,5 +261,20 @@ public class CotizacionService {
                 .orElseThrow(() -> new RuntimeException("Cotización no encontrada"));
 
         return mapToResponse(cotizacion);
+    }
+
+    private String generarNumeroCotizacion() {
+        String fecha = LocalDate.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+
+        String sede = "LIM";
+
+        String codigo = UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 8)
+                .toUpperCase();
+
+        return String.format("COT-%s-%s-%s", fecha, sede, codigo);
     }
 }

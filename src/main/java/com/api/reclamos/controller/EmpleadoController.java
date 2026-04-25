@@ -54,4 +54,24 @@ public class EmpleadoController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    // 🔍 BUSCAR POR DNI / RUC
+    @GetMapping("/buscar-documento")
+    public ResponseEntity<EmpleadoResponseDTO> buscarPorDocumento(
+            @RequestParam String tipo,
+            @RequestParam String numero
+    ) {
+        try {
+            return ResponseEntity.ok(
+                    empleadoService.buscarPorDocumento(
+                            com.api.reclamos.Enum.TipoDocumento.valueOf(tipo.toUpperCase()),
+                            numero
+                    )
+            );
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
