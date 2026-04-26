@@ -263,6 +263,15 @@ public class CotizacionService {
         return mapToResponse(cotizacion);
     }
 
+    @Transactional(readOnly = true)
+    public CotizacionResponseDTO obtenerPorNumero(String numero) {
+        Cotizacion cotizacion = cotizacionRepository
+                .findByNumeroCotizacionIgnoreCase(numero)
+                .orElseThrow(() -> new RuntimeException("Cotización no encontrada"));
+
+        return mapToResponse(cotizacion);
+    }
+
     private String generarNumeroCotizacion() {
         String fecha = LocalDate.now()
                 .format(DateTimeFormatter.ofPattern("yyyyMMdd"));

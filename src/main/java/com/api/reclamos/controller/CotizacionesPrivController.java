@@ -46,4 +46,11 @@ public class CotizacionesPrivController {
         return ResponseEntity.ok(cotizacionService.obtenerPorId(id));
     }
 
+    @GetMapping("/numero/{numero}")
+    public ResponseEntity<CotizacionResponseDTO> obtenerPorNumero(@PathVariable String numero) {
+        return ResponseEntity.ok(cotizacionService.obtenerPorNumero(numero));
+    }
+
+
+
 }
