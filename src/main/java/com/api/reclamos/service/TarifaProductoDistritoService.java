@@ -3,6 +3,7 @@ package com.api.reclamos.service;
 import com.api.reclamos.DTO.TarifaRequestDTO;
 import com.api.reclamos.DTO.TarifaResponseDTO;
 import com.api.reclamos.DTO.TarifasComboDTO;
+import com.api.reclamos.Enum.TipoMoneda;
 import com.api.reclamos.models.Distrito;
 import com.api.reclamos.models.Producto;
 import com.api.reclamos.models.TarifaProductoDistrito;
@@ -24,7 +25,6 @@ public class TarifaProductoDistritoService {
     private final ProductoRepository productoRepository;
     private final DistritoRepository distritoRepository;
 
-    // LISTAR TARIFAS
     public List<TarifaResponseDTO> listar() {
         return repository.findAll()
                 .stream()
@@ -32,10 +32,8 @@ public class TarifaProductoDistritoService {
                 .toList();
     }
 
-    // CREAR TARIFA
     public TarifaResponseDTO crear(TarifaRequestDTO dto) {
 
-        // Validar duplicado
         if (repository.existsByProductoIdAndDistritoId(dto.getProductoId(), dto.getDistritoId())) {
             throw new RuntimeException("Ya existe una tarifa para este producto en este distrito");
         }
@@ -49,15 +47,55 @@ public class TarifaProductoDistritoService {
         TarifaProductoDistrito tarifa = new TarifaProductoDistrito();
         tarifa.setProducto(producto);
         tarifa.setDistrito(distrito);
-        tarifa.setPrecioUnitario(dto.getPrecioUnitario());
-        tarifa.setActivo(true);
+
+        // 🔥 CLAVE: normalizar a 2 decimales
+        tarifa.setPrecioUnitario(
+                dto.getPrecioUnitario().setScale(2, java.math.RoundingMode.HALF_UP)
+        );
+
+        // 🔥 CLAVE: siempre PEN
+        tarifa.setMoneda(com.api.reclamos.Enum.TipoMoneda.PEN);
+
+        tarifa.setActivo(dto.getActivo());
 
         return mapToDTO(repository.save(tarifa));
     }
 
-    // COMBOS (productos + distritos)
-    public Map<String, List<TarifasComboDTO>> obtenerCombos() {
+    public TarifaResponseDTO actualizar(Long id, TarifaRequestDTO dto) {
 
+        TarifaProductoDistrito tarifa = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tarifa no encontrada"));
+
+        Producto producto = productoRepository.findById(dto.getProductoId())
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+        Distrito distrito = distritoRepository.findById(dto.getDistritoId())
+                .orElseThrow(() -> new RuntimeException("Distrito no encontrado"));
+
+        boolean duplicado = repository.existsByProductoIdAndDistritoId(dto.getProductoId(), dto.getDistritoId());
+
+        if (duplicado &&
+                (!tarifa.getProducto().getId().equals(dto.getProductoId()) ||
+                        !tarifa.getDistrito().getId().equals(dto.getDistritoId()))) {
+            throw new RuntimeException("Ya existe una tarifa para este producto en este distrito");
+        }
+
+        tarifa.setProducto(producto);
+        tarifa.setDistrito(distrito);
+
+        // 🔥 normalizar
+        tarifa.setPrecioUnitario(
+                dto.getPrecioUnitario().setScale(2, java.math.RoundingMode.HALF_UP)
+        );
+
+        // 🔥 mantener PEN siempre
+        tarifa.setMoneda(TipoMoneda.PEN);
+        tarifa.setActivo(dto.getActivo());
+
+        return mapToDTO(repository.save(tarifa));
+    }
+
+    public Map<String, List<TarifasComboDTO>> obtenerCombos() {
         List<TarifasComboDTO> productos = productoRepository.findAll()
                 .stream()
                 .map(p -> new TarifasComboDTO(p.getId(), p.getNombre()))
@@ -71,11 +109,9 @@ public class TarifaProductoDistritoService {
         Map<String, List<TarifasComboDTO>> response = new HashMap<>();
         response.put("productos", productos);
         response.put("distritos", distritos);
-
         return response;
     }
 
-    // Mapper
     private TarifaResponseDTO mapToDTO(TarifaProductoDistrito t) {
         return new TarifaResponseDTO(
                 t.getId(),
@@ -83,6 +119,7 @@ public class TarifaProductoDistritoService {
                 t.getProducto().getNombre(),
                 t.getDistrito().getId(),
                 t.getDistrito().getNombre(),
+                t.getMoneda().name(),
                 t.getPrecioUnitario(),
                 t.getActivo()
         );

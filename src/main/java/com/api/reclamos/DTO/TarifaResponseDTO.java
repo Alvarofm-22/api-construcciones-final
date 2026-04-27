@@ -17,6 +17,7 @@ public class TarifaResponseDTO {
     private Long distritoId;
     private String distritoNombre;
 
+    private String moneda;
     private BigDecimal precioUnitario;
     private Boolean activo;
 }

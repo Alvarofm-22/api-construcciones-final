@@ -51,7 +51,7 @@ public class LibroReclamaciones extends BaseEntity{
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private TipoMoneda tipoMoneda; // SOLES o DOLARES
+    private TipoMoneda tipoMoneda; // PEN o USD
 
     @Column(precision = 10, scale = 2)
     private BigDecimal montoReclamado;
