@@ -11,4 +11,7 @@ public interface TarifaProductoDistritoRepository extends JpaRepository<TarifaPr
             Long productoId,
             Long distritoId
     );
+
+    boolean existsByProductoIdAndDistritoId(Long productoId, Long distritoId);
+
 }

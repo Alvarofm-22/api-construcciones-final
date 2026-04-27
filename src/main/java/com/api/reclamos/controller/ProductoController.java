@@ -19,7 +19,8 @@ public class ProductoController {
 
     @GetMapping
     public ResponseEntity<List<ProductoDTO>> listar(){
-        List<ProductoDTO> lista = productoService.listarActivos();
+        List<ProductoDTO> lista = productoService.listarActivosComboBox();
         return ResponseEntity.ok(lista);
     }
+
 }

@@ -9,7 +9,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "tarifas_producto_distrito")
+@Table(
+        name = "tarifas_producto_distrito",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"id_producto", "id_distrito"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
